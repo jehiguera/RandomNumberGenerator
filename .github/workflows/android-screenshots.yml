@@ -1,0 +1,106 @@
+name: Randomizer emulator screenshots
+
+on:
+  push:
+    branches: ['feat/randomizer-0.3.0-beta']
+    paths:
+      - '.github/workflows/android-screenshots.yml'
+      - 'scripts/android_smoke.py'
+      - 'app/src/main/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: randomizer-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  emulator:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - name: Prepare API 36 emulator and Android tooling
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}}"
+          image='system-images;android-36;google_apis;x86_64'
+          tools_bin=''
+          for manager in "$sdk_root"/cmdline-tools/*/bin/sdkmanager; do
+            if [[ -x "$manager" ]]; then
+              tools_bin="$(dirname "$manager")"
+            fi
+          done
+          if [[ -z "$tools_bin" ]]; then
+            echo '::error::Android SDK command-line tools were not found on the runner.'
+            exit 1
+          fi
+          "$tools_bin/sdkmanager" --sdk_root="$sdk_root" \
+            'platform-tools' 'emulator' 'platforms;android-36' 'build-tools;35.0.0' "$image"
+          echo "$sdk_root/platform-tools" >> "$GITHUB_PATH"
+          echo "$sdk_root/emulator" >> "$GITHUB_PATH"
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_AVD_HOME=$RUNNER_TEMP/randomizer-avd" >> "$GITHUB_ENV"
+          mkdir -p "$RUNNER_TEMP/randomizer-avd"
+          printf 'no\n' | ANDROID_AVD_HOME="$RUNNER_TEMP/randomizer-avd" \
+            "$tools_bin/avdmanager" create avd --force --name randomizer-api36 --package "$image"
+      - name: Grant the hosted job access to KVM
+        shell: bash
+        run: |
+          printf '%s\n' 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | \
+            sudo tee /etc/udev/rules.d/99-randomizer-kvm.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          test -r /dev/kvm && test -w /dev/kvm
+          emulator -accel-check
+      - name: Build debug APK for the emulator
+        run: sh gradlew --no-daemon assembleDebug
+      - name: Launch API 36, test the app and capture four screens
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p emulator-diagnostics
+          emulator -avd randomizer-api36 -no-snapshot -no-window -no-audio \
+            -no-boot-anim -gpu swiftshader_indirect -cores 2 -memory 2048 \
+            > emulator-diagnostics/emulator.log 2>&1 &
+          emulator_pid=$!
+          trap 'adb logcat -d -t 2000 > emulator-diagnostics/logcat.txt 2>&1 || true; kill "$emulator_pid" 2>/dev/null || true' EXIT
+          timeout 150 adb wait-for-device
+          for _ in {1..100}; do
+            if [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]; then
+              break
+            fi
+            sleep 2
+          done
+          [[ "$(adb shell getprop sys.boot_completed | tr -d '\r')" == 1 ]]
+          adb shell wm size 1080x1920
+          adb shell wm density 420
+          adb shell settings put system font_scale 1.0
+          adb shell input keyevent 82
+          adb install app/build/outputs/apk/debug/app-debug.apk
+          python3 scripts/android_smoke.py play-screenshots
+      - name: Upload app screenshots
+        uses: actions/upload-artifact@v4
+        with:
+          name: Randomizer-API36-screenshots-${{ github.run_number }}-${{ github.run_attempt }}
+          path: play-screenshots/*.png
+          if-no-files-found: error
+          retention-days: 30
+      - name: Upload diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: Randomizer-emulator-diagnostics-${{ github.run_number }}-${{ github.run_attempt }}
+          path: emulator-diagnostics/
+          if-no-files-found: ignore
+          retention-days: 7
