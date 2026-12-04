@@ -80,7 +80,7 @@ def back_to_home():
 
 def smoke(directory):
     directory.mkdir(parents=True, exist_ok=True)
-    shell("am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+    shell("am", "start", "-W", "-n", f"{PACKAGE}/com.jehiguera.randomnumbergenerator.MainActivity")
     wait_node("Elige una herramienta")
     capture(directory, "01-inicio")
 
