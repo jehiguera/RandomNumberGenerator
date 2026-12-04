@@ -2,7 +2,7 @@ name: Randomizer emulator screenshots
 
 on:
   push:
-    branches: ['feat/randomizer-0.3.0-beta']
+    branches: ['feat/randomizer-0.3.0-beta', 'feat/randomizer-cesa']
     paths:
       - '.github/workflows/android-screenshots.yml'
       - 'scripts/android_smoke.py'
@@ -65,7 +65,7 @@ jobs:
           emulator -accel-check
       - name: Build debug APK for the emulator
         run: sh gradlew --no-daemon assembleDebug
-      - name: Launch API 36, test the app and capture four screens
+      - name: Launch API 36, test the app and capture its screens
         shell: bash
         run: |
           set -euo pipefail
@@ -88,7 +88,8 @@ jobs:
           adb shell settings put system font_scale 1.0
           adb shell input keyevent 82
           adb install app/build/outputs/apk/debug/app-debug.apk
-          python3 scripts/android_smoke.py play-screenshots
+          RANDOMIZER_PACKAGE=com.jehiguera.randomnumbergenerator.cesatest \
+            python3 scripts/android_smoke.py play-screenshots
       - name: Upload app screenshots
         uses: actions/upload-artifact@v4
         with:

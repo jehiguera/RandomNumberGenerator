@@ -1,4 +1,5 @@
 """Smoke-test Randomizer on an already running emulator and capture real UI images."""
+import os
 import re
 import struct
 import subprocess
@@ -7,7 +8,7 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-PACKAGE = "com.jehiguera.randomnumbergenerator"
+PACKAGE = os.environ.get("RANDOMIZER_PACKAGE", "com.jehiguera.randomnumbergenerator")
 DUMP_FILE = "/sdcard/randomizer-window.xml"
 DIAGNOSTICS = Path("emulator-diagnostics")
 
@@ -79,7 +80,7 @@ def back_to_home():
 
 def smoke(directory):
     directory.mkdir(parents=True, exist_ok=True)
-    shell("am", "start", "-W", "-n", f"{PACKAGE}/.MainActivity")
+    shell("am", "start", "-W", "-n", f"{PACKAGE}/com.jehiguera.randomnumbergenerator.MainActivity")
     wait_node("Elige una herramienta")
     capture(directory, "01-inicio")
 
@@ -107,6 +108,19 @@ def smoke(directory):
     wait_node("Equipo 1")
     wait_node("Equipo 2", swipe="down")
     capture(directory, "04-equipos")
+    back_to_home()
+    tap("Números")
+    wait_node("Laboratorio al azar")
+    tap("Generar", swipe="down")
+    wait_node("Copiar todos", swipe="down")
+    shell("input", "swipe", "540", "550", "540", "1680", "350")
+    topics = {
+        "Amplificador MOSFET", "Amplificador BJT", "Regulador lineal LM317", "Referencia TL431",
+        "Convertidor DC/DC Buck", "Sistema fotovoltaico", "Baterías", "Amplificador operacional"
+    }
+    displayed = {node.attrib.get("text") for node in nodes()} & topics
+    assert len(displayed) == 1, f"Expected a single CESA scene, found {displayed}"
+    capture(directory, "05-numeros-cesa")
     back_to_home()
     print("Randomizer smoke checks passed on Android.", flush=True)
 

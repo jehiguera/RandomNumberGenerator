@@ -201,7 +201,22 @@ private fun NumbersScreen(back: () -> Unit) {
     var error by rememberSaveable { mutableStateOf("") }
     val rng = remember { SecureRandom() }
     val clipboard = LocalClipboardManager.current
+    var cesaEnabled by rememberSaveable { mutableStateOf(true) }
+    var cesaIndex by rememberSaveable { mutableIntStateOf(-1) }
+    var cesaRemaining by rememberSaveable { mutableIntStateOf(0) }
+    // Scenes have their own random stream and do not consume a numbers draw.
+    val cesaRng = remember { SecureRandom() }
+    val cesaTopic = CesaTopic.entries.getOrNull(cesaIndex)
     ToolScreen("Números al azar", back) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text("Ambiente CESA", modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+            Switch(
+                checked = cesaEnabled,
+                onCheckedChange = { cesaEnabled = it },
+                modifier = Modifier.semantics { contentDescription = "Ambiente CESA" }
+            )
+        }
+        if (cesaEnabled) CesaScene(cesaTopic) { CatMascot(Modifier.size(26.dp)) }
         OutlinedTextField(minimum, { minimum = it.take(11) }, label = { Text("Mínimo") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(maximum, { maximum = it.take(11) }, label = { Text("Máximo") }, singleLine = true, modifier = Modifier.fillMaxWidth())
         OutlinedTextField(quantity, { quantity = it.take(5) }, label = { Text("Cantidad") }, singleLine = true, keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number), modifier = Modifier.fillMaxWidth())
@@ -220,7 +235,15 @@ private fun NumbersScreen(back: () -> Unit) {
                 unique && count.toLong() > max.toLong() - min + 1 -> "No hay suficientes números distintos."
                 else -> ""
             }
-            result = if (error == "") RandomRules.randomNumbers(min!!, max!!, count!!, unique, rng).toIntArray() else null
+            result = if (error.isEmpty()) {
+                val numbers = RandomRules.randomNumbers(min!!, max!!, count!!, unique, rng).toIntArray()
+                if (cesaEnabled) {
+                    val draw = drawCesaTopic(cesaRemaining, cesaTopic, cesaRng)
+                    cesaRemaining = draw.remaining
+                    cesaIndex = draw.topic.ordinal
+                }
+                numbers
+            } else null
         }, modifier = Modifier.fillMaxWidth()) { Text("Generar") }
         if (error.isNotEmpty()) Notice(error, isError = true)
         result?.let { values ->
