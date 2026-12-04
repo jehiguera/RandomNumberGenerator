@@ -2,7 +2,7 @@ name: Randomizer emulator screenshots
 
 on:
   push:
-    branches: ['feat/randomizer-0.3.0-beta', 'feat/randomizer-cesa']
+    branches: ['feat/randomizer-0.3.0-beta', 'feat/randomizer-cesa', 'feat/randomizer-about']
     paths:
       - '.github/workflows/android-screenshots.yml'
       - 'scripts/android_smoke.py'

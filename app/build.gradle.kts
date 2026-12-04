@@ -12,8 +12,8 @@ android {
         applicationId = "com.jehiguera.randomnumbergenerator"
         minSdk = 24
         targetSdk = 36
-        versionCode = 5
-        versionName = "0.3.1-beta.1"
+        versionCode = 6
+        versionName = "0.3.2-beta.1"
         manifestPlaceholders["randomizerLabel"] = "Randomizer"
     }
 
@@ -25,7 +25,10 @@ android {
         }
     }
 
-    buildFeatures { compose = true }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17

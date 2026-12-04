@@ -1,7 +1,9 @@
 package com.jehiguera.randomnumbergenerator
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.net.Uri
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -153,13 +155,73 @@ private fun Home(open: (String) -> Unit) {
     }
 }
 
+private const val DEVELOPER_EMAIL = "jhiguera@ieee.org"
+
 @Composable
 private fun AboutScreen(back: () -> Unit) {
+    val context = LocalContext.current
+    val clipboard = LocalClipboardManager.current
+    var feedback by rememberSaveable { mutableStateOf("") }
     ToolScreen("Acerca de Randomizer", back) {
-        Text("Pequeñas decisiones. Grandes maullidos.", style = MaterialTheme.typography.titleLarge)
-        Text("Randomizer funciona sin cuenta, publicidad ni analítica propia. Los sorteos se calculan en el dispositivo.")
-        Text("Las listas que guardas en la ruleta se quedan en este dispositivo. Puedes borrarlas desde la ruleta.")
-        Text("Cuando eliges copiar o compartir, Android entrega el contenido al portapapeles o a la aplicación que selecciones. Randomizer no lo envía por su cuenta.")
+        Card(colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer)) {
+            Row(
+                Modifier.fillMaxWidth().padding(16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Randomizer", style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Bold)
+                    Text("Pequeñas decisiones. Grandes maullidos.", style = MaterialTheme.typography.bodyMedium)
+                    Text("Versión " + BuildConfig.VERSION_NAME, style = MaterialTheme.typography.labelMedium)
+                }
+                CatMascot(Modifier.size(60.dp))
+            }
+        }
+
+        Text("Desarrollador", style = MaterialTheme.typography.titleLarge)
+        Text("Jorge Higuera Portilla", style = MaterialTheme.typography.bodyLarge, fontWeight = FontWeight.SemiBold)
+        Text(DEVELOPER_EMAIL, style = MaterialTheme.typography.bodyMedium)
+        Button(
+            onClick = {
+                try {
+                    context.startActivity(
+                        Intent(Intent.ACTION_SENDTO, Uri.fromParts("mailto", DEVELOPER_EMAIL, null))
+                            .putExtra(Intent.EXTRA_SUBJECT, "Randomizer: consulta o sugerencia")
+                    )
+                    feedback = ""
+                } catch (_: ActivityNotFoundException) {
+                    feedback = "No hay una app de correo disponible. Puedes copiar la dirección."
+                }
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Escribir al desarrollador") }
+        OutlinedButton(
+            onClick = {
+                clipboard.setText(AnnotatedString(DEVELOPER_EMAIL))
+                feedback = "Correo copiado."
+            },
+            modifier = Modifier.fillMaxWidth()
+        ) { Text("Copiar correo") }
+        if (feedback.isNotEmpty()) Notice(feedback)
+
+        HorizontalDivider()
+        Text("Qué puedes hacer", style = MaterialTheme.typography.titleLarge)
+        AboutFeature("Números", "Elige un rango y una cantidad, con o sin repetición. Activa Ambiente CESA para ver escenas de electrónica.")
+        AboutFeature("Ruleta y equipos", "Sortea opciones de tus listas o reparte participantes en equipos equilibrados y comparte el resultado.")
+        AboutFeature("Dados y decisiones rápidas", "Lanza hasta 20 dados, tira una moneda, elige sí o no, juega a piedra, papel o tijera, saca un color o gira la botella.")
+
+        HorizontalDivider()
+        Text("Privacidad", style = MaterialTheme.typography.titleLarge)
+        Text("Los sorteos funcionan sin conexión, sin cuenta, sin anuncios y sin analítica de la app. Tus listas se guardan en este dispositivo y puedes borrarlas desde la ruleta.")
+        Text("Si copias o compartes algo, Android entrega el resultado al portapapeles o a la app que elijas. Randomizer no lo envía por su cuenta.")
+    }
+}
+
+@Composable
+private fun AboutFeature(title: String, description: String) {
+    Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+        Text(description, style = MaterialTheme.typography.bodyMedium)
     }
 }
 
