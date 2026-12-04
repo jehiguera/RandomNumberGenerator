@@ -8,3 +8,10 @@
 .externalNativeBuild/
 .cxx/
 app/build/
+
+# Release signing material
+*.jks
+*.keystore
+*.p12
+*.pfx
+/keystore.properties

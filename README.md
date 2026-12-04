@@ -1,55 +1,21 @@
-# RandomNumberGenerator
+# Randomizer 🎲
 
-Android application for generating random integer numbers.
+Una caja de herramientas de azar para Android con estética gatuna. Incluye números con o sin repeticiones, dados, moneda, sí/no, ruleta de listas, piedra-papel-tijera, colores, botella y reparto de equipos.
 
-## Version
+## Beta 0.3.0
 
-Current version: **v0.1.0**
+- Android 7.0 o posterior (API 24); compilación y destino Android 16 (API 36).
+- Kotlin, Jetpack Compose y Material 3. No requiere una cuenta ni conexión para sortear.
+- Identificador estable: com.jehiguera.randomnumbergenerator. No confundir la rama de desarrollo con el número de versión del APK.
 
-## What the app does
+## Compilación y pruebas
 
-RandomNumberGenerator lets the user generate one or more random integers from a configurable range.
+Instala JDK 17 y la plataforma Android SDK 36. En Linux/macOS, o desde un entorno de shell compatible en Windows, ejecuta:
 
-The user can:
+~~~sh
+sh gradlew --no-daemon testDebugUnitTest lintDebug assembleDebug bundleRelease
+~~~
 
-- Set the **minimum** value.
-- Set the **maximum** value.
-- Choose how many random numbers to generate.
-- Enable **No repeated numbers** to obtain unique values.
-- Generate the numbers with a single button.
-- Copy the generated result to the Android clipboard.
-- Receive validation messages when the entered range or quantity is invalid.
+El script descarga y comprueba Gradle 8.11.1. En Windows también puedes importar el proyecto en Android Studio y seleccionar Gradle 8.11.1 si no usas el script. Las rutas de salida son app/build/outputs/apk/debug/app-debug.apk y app/build/outputs/bundle/release/app-release.aab (sin firma). Android CI guarda ambos y sus informes en la ejecución de GitHub Actions correspondiente. El APK de depuración no se sube a Google Play.
 
-## Random generation
-
-The application uses Java/Kotlin `SecureRandom` instead of a basic pseudo-random generator. The implementation supports the full Android/Kotlin `Int` range while avoiding modulo bias when selecting values inside the requested interval.
-
-For v0.1.0, a maximum of **10,000 numbers per generation** is allowed.
-
-## Technology
-
-- Android
-- Kotlin
-- Jetpack Compose
-- Material 3
-- Java `SecureRandom`
-- Gradle
-- GitHub Actions
-
-## Build and APK
-
-Every push to the `main` branch triggers the **Android APK** GitHub Actions workflow. The workflow compiles a debug APK and publishes it as a GitHub Actions artifact named:
-
-`RandomNumberGenerator-v0.1.0-debug`
-
-The APK inside the downloaded artifact can be installed on an Android phone for testing.
-
-## Project status
-
-**v0.1.0 — Functional prototype**
-
-The first version has been compiled successfully with GitHub Actions and tested on a physical Android phone.
-
-## Planned improvements
-
-Future versions can add features such as generation history, presets for common ranges, improved visual design, sharing results, configurable sorting, dark/light theme options, and a signed release APK.
+Consulta [preparación de Google Play](docs/GOOGLE_PLAY.md), [ficha de tienda](docs/STORE_ES.md) y [política de privacidad](docs/PRIVACIDAD.md). La beta y su ficha no se publican automáticamente.
