@@ -108,6 +108,19 @@ def smoke(directory):
     wait_node("Equipo 2", swipe="down")
     capture(directory, "04-equipos")
     back_to_home()
+    tap("Números")
+    wait_node("Laboratorio al azar")
+    tap("Generar", swipe="down")
+    wait_node("Copiar todos", swipe="down")
+    shell("input", "swipe", "540", "550", "540", "1680", "350")
+    topics = {
+        "Amplificador MOSFET", "Amplificador BJT", "Regulador lineal LM317", "Referencia TL431",
+        "Convertidor DC/DC Buck", "Sistema fotovoltaico", "Baterías", "Amplificador operacional"
+    }
+    displayed = {node.attrib.get("text") for node in nodes()} & topics
+    assert len(displayed) == 1, f"Expected a single CESA scene, found {displayed}"
+    capture(directory, "05-numeros-cesa")
+    back_to_home()
     print("Randomizer smoke checks passed on Android.", flush=True)
 
 
