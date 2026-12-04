@@ -122,6 +122,14 @@ def smoke(directory):
     assert len(displayed) == 1, f"Expected a single CESA scene, found {displayed}"
     capture(directory, "05-numeros-cesa")
     back_to_home()
+    tap("Acerca de y privacidad", swipe="down")
+    wait_node("Jorge Higuera Portilla")
+    wait_node("jhiguera@ieee.org")
+    wait_node("Escribir al desarrollador")
+    capture(directory, "06-acerca-de")
+    wait_node("Qué puedes hacer", swipe="down")
+    wait_node("Privacidad", swipe="down")
+    back_to_home()
     print("Randomizer smoke checks passed on Android.", flush=True)
 
 
