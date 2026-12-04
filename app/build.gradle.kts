@@ -14,6 +14,15 @@ android {
         targetSdk = 36
         versionCode = 5
         versionName = "0.3.1-beta.1"
+        manifestPlaceholders["randomizerLabel"] = "Randomizer"
+    }
+
+    // A classroom demo installs alongside any existing Randomizer APK.
+    buildTypes {
+        debug {
+            applicationIdSuffix = ".cesatest"
+            manifestPlaceholders["randomizerLabel"] = "Randomizer CESA"
+        }
     }
 
     buildFeatures { compose = true }

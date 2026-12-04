@@ -88,7 +88,8 @@ jobs:
           adb shell settings put system font_scale 1.0
           adb shell input keyevent 82
           adb install app/build/outputs/apk/debug/app-debug.apk
-          python3 scripts/android_smoke.py play-screenshots
+          RANDOMIZER_PACKAGE=com.jehiguera.randomnumbergenerator.cesatest \
+            python3 scripts/android_smoke.py play-screenshots
       - name: Upload app screenshots
         uses: actions/upload-artifact@v4
         with:

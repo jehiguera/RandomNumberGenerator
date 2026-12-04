@@ -1,4 +1,5 @@
 """Smoke-test Randomizer on an already running emulator and capture real UI images."""
+import os
 import re
 import struct
 import subprocess
@@ -7,7 +8,7 @@ import time
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-PACKAGE = "com.jehiguera.randomnumbergenerator"
+PACKAGE = os.environ.get("RANDOMIZER_PACKAGE", "com.jehiguera.randomnumbergenerator")
 DUMP_FILE = "/sdcard/randomizer-window.xml"
 DIAGNOSTICS = Path("emulator-diagnostics")
 
